@@ -17,6 +17,7 @@ import psutil
 import imaplib
 import email
 import ctypes
+import urllib.parse
 from email.header import decode_header
 import config
 
@@ -199,6 +200,12 @@ class JarvisEnhanced:
 • "What's the weather?" - Get current weather
 • "What's the weather in [city]?" - Get weather for specific city
 • "Open [application]" - Open applications (notepad, chrome, etc.)
+• "Open [website]" - Open websites (youtube, linkedin, etc.)
+• "Play [song name] on Spotify" - Search and play music
+• "Play [video name] on YouTube" - Search and play videos
+• "Volume up/down" - Control system volume
+• "Mute" or "Unmute" - Toggle audio mute
+• "Lock screen" - Lock your computer
 • "Shutdown computer" - Turn off laptop (with confirmation)
 • "Check my email" - Check recent emails
 • "Take a screenshot" - Capture screen
@@ -531,6 +538,32 @@ class JarvisEnhanced:
             self.speak(f"I encountered an error while trying to open {app_name}: {str(e)}")
             return True
     
+    def play_on_spotify(self, query):
+        """Search and play music on Spotify"""
+        try:
+            # Encode the search query for URL
+            encoded_query = urllib.parse.quote(query)
+            # Use web player URL directly as it's more reliable
+            web_url = f"https://open.spotify.com/search/{encoded_query}"
+            webbrowser.open(web_url)
+            self.speak(f"Searching for {query} on Spotify")
+            return True
+        except Exception as e:
+            print(f"Error opening Spotify: {e}")
+            self.speak("Sorry, I had trouble opening Spotify")
+            return False
+
+    def play_on_youtube(self, query):
+        """Search and play video on YouTube"""
+        # Encode the search query for URL
+        encoded_query = urllib.parse.quote(query)
+        # Create YouTube search URL
+        youtube_url = f"https://www.youtube.com/results?search_query={encoded_query}"
+        
+        webbrowser.open(youtube_url)
+        self.speak(f"Searching for {query} on YouTube")
+        return True
+
     def open_website(self, site_name):
         """Open a website in the default browser"""
         site_name = site_name.lower().strip()
@@ -724,15 +757,26 @@ class JarvisEnhanced:
                             self.speak(response)
                         continue
                     
-                    # Execute system commands
-                    if self.execute_command(text):
-                        continue
-                    
-                    # Ask LLM for general questions
-                    response = self.ask_llm(text)
-                    self.speak(response)
-                
-            except Exception as e:
+        # Handle music and video commands first
+        if 'play' in text:
+            if 'spotify' in text.lower():
+                # Extract the song/artist name
+                query = text.lower().replace('play', '').replace('on spotify', '').replace('in spotify', '').strip()
+                self.play_on_spotify(query)
+                continue
+            elif 'youtube' in text.lower():
+                # Extract the video name
+                query = text.lower().replace('play', '').replace('on youtube', '').replace('in youtube', '').strip()
+                self.play_on_youtube(query)
+                continue
+
+        # Execute system commands
+        if self.execute_command(text):
+            continue
+        
+        # Ask LLM for general questions
+        response = self.ask_llm(text)
+        self.speak(response)            except Exception as e:
                 print(f"Error in voice processing: {e}")
                 continue
 
