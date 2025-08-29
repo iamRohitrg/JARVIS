@@ -59,6 +59,24 @@ APPLICATIONS = {
     # 'app_name': r'C:\Path\To\Your\App.exe',
 }
 
+# Website URLs
+WEBSITES = {
+    'youtube': 'https://www.youtube.com',
+    'linkedin': 'https://www.linkedin.com',
+    'google': 'https://www.google.com',
+    'github': 'https://www.github.com',
+    'facebook': 'https://www.facebook.com',
+    'twitter': 'https://www.twitter.com',
+    'instagram': 'https://www.instagram.com',
+    'amazon': 'https://www.amazon.com',
+    'netflix': 'https://www.netflix.com',
+    'gmail': 'https://www.gmail.com',
+    'reddit': 'https://www.reddit.com',
+    'spotify': 'https://open.spotify.com',
+    'wikipedia': 'https://www.wikipedia.org',
+    'maps': 'https://www.google.com/maps'
+}
+
 # Common Program Files Locations (for app search)
 PROGRAM_DIRS = [
     r'C:\Program Files',

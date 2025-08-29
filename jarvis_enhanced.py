@@ -16,6 +16,7 @@ import pyautogui
 import psutil
 import imaplib
 import email
+import ctypes
 from email.header import decode_header
 import config
 
@@ -530,6 +531,32 @@ class JarvisEnhanced:
             self.speak(f"I encountered an error while trying to open {app_name}: {str(e)}")
             return True
     
+    def open_website(self, site_name):
+        """Open a website in the default browser"""
+        site_name = site_name.lower().strip()
+        
+        # Check if it's in our predefined websites
+        if site_name in config.WEBSITES:
+            url = config.WEBSITES[site_name]
+            webbrowser.open(url)
+            self.speak(f"Opening {site_name}")
+            return True
+            
+        # Handle direct URLs
+        elif site_name.startswith(('http://', 'https://', 'www.')):
+            if not site_name.startswith(('http://', 'https://')):
+                site_name = 'https://' + site_name
+            webbrowser.open(site_name)
+            self.speak(f"Opening {site_name}")
+            return True
+            
+        # Handle common domain extensions
+        else:
+            url = f"https://www.{site_name}.com"
+            webbrowser.open(url)
+            self.speak(f"Opening {site_name}")
+            return True
+
     def execute_command(self, command):
         """Execute system commands with enhanced functionality"""
         command = command.lower()
@@ -566,15 +593,50 @@ class JarvisEnhanced:
         elif 'email' in command or 'mail' in command:
             return self.check_email()
         
+        # System controls
+        elif 'volume' in command or 'sound' in command or 'mute' in command:
+            if 'up' in command or 'increase' in command:
+                pyautogui.press('volumeup', presses=5)
+                self.speak("Volume increased")
+                return True
+            elif 'down' in command or 'decrease' in command:
+                pyautogui.press('volumedown', presses=5)
+                self.speak("Volume decreased")
+                return True
+            elif 'mute' in command or 'silent' in command or 'quiet' in command:
+                pyautogui.press('volumemute')
+                self.speak("Audio muted")
+                return True
+            elif 'unmute' in command:
+                pyautogui.press('volumemute')
+                self.speak("Audio unmuted")
+                return True
+                
+        # Media controls
+        elif 'play' in command or 'pause' in command:
+            pyautogui.press('playpause')
+            return True
+        elif 'next' in command:
+            pyautogui.press('nexttrack')
+            return True
+        elif 'previous' in command:
+            pyautogui.press('prevtrack')
+            return True
+            
+        # Screen lock
+        elif 'lock' in command and 'screen' in command:
+            ctypes.windll.user32.LockWorkStation()
+            self.speak("Screen locked")
+            return True
+            
         # Shutdown commands with confirmation
         elif any(word in command for word in ['shutdown', 'turn off', 'power off']):
             self.awaiting_shutdown_confirmation = True
             self.speak("Are you sure you want to shutdown your computer? Say yes to confirm or no to cancel.")
             return True
         
-        # Open applications - enhanced handling
+        # Open applications or websites
         elif 'open' in command or 'start' in command or 'launch' in command:
-            # Extract application name from command
             words = command.split()
             try:
                 # Find the index of 'open', 'start', or 'launch'
@@ -586,14 +648,27 @@ class JarvisEnhanced:
                 
                 if action_index >= 0 and action_index < len(words) - 1:
                     # Get everything after the action word
-                    app_name = ' '.join(words[action_index + 1:])
+                    target = ' '.join(words[action_index + 1:])
                     # Remove common words and clean up
-                    app_name = app_name.replace('please', '').replace('for me', '').strip()
-                    return self.open_application(app_name)
-            except Exception:
+                    target = target.replace('please', '').replace('for me', '').strip()
+                    
+                    # Check if it's a website command
+                    if any(site in target for site in ['website', '.com', '.org', '.net', 'www']):
+                        # Extract the website name
+                        site_name = target.replace('website', '').replace('www.', '').strip()
+                        return self.open_website(site_name)
+                    
+                    # First try to find it in websites
+                    if target in config.WEBSITES:
+                        return self.open_website(target)
+                        
+                    # If not a website, try as application
+                    return self.open_application(target)
+            except Exception as e:
+                print(f"Error processing command: {e}")
                 pass
             
-            self.speak("Please specify which application you would like me to open")
+            self.speak("Please specify what you would like me to open")
             return True
         
         # Goodbye
