@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: http://localhost:11434 http://127.0.0.1:11434 http://localhost:1234 http://localhost:8080 http://localhost:8090 http://127.0.0.1:8090 https://api.anthropic.com https://api.openai.com https://api.elevenlabs.io https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com https://wttr.in https://api.duckduckgo.com ws://localhost:5173"
+    />
+    <title>JARVIS</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
